@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wave Frequency - Web3 Demo</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #0A0A0A;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: #FFFFFF;
+    }
+
+    canvas {
+      display: block;
+      cursor: crosshair;
+    }
+
+    .info-panel {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background: rgba(26, 26, 26, 0.95);
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      backdrop-filter: blur(10px);
+      max-width: 280px;
+      z-index: 10;
+    }
+
+    .info-panel h1 {
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #06B6D4 0%, #0EA5E9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 600;
+    }
+
+    .info-panel p {
+      font-size: 0.85rem;
+      color: #999;
+      margin-bottom: 4px;
+      line-height: 1.4;
+    }
+
+    .info-panel .subtitle {
+      font-size: 0.75rem;
+      color: #666;
+      margin-bottom: 15px;
+    }
+
+    .controls {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      background: rgba(26, 26, 26, 0.95);
+      padding: 15px 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      backdrop-filter: blur(10px);
+      z-index: 10;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #06B6D4 0%, #0EA5E9 100%);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(6, 182, 212, 0.4);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid #06B6D4;
+      color: #06B6D4;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(6, 182, 212, 0.1);
+    }
+
+    .stats {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(26, 26, 26, 0.95);
+      padding: 15px 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      backdrop-filter: blur(10px);
+      font-size: 0.85rem;
+      z-index: 10;
+    }
+
+    .stats-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 20px;
+    }
+
+    .stats-label {
+      color: #999;
+    }
+
+    .stats-value {
+      color: #06B6D4;
+      font-weight: 600;
+    }
+
+    .fps {
+      color: #10B981;
+    }
+
+    .slider-container {
+      margin-top: 10px;
+    }
+
+    .slider-label {
+      font-size: 0.75rem;
+      color: #999;
+      margin-bottom: 5px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 4px;
+      border-radius: 2px;
+      background: rgba(6, 182, 212, 0.2);
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #06B6D4;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #06B6D4;
+      cursor: pointer;
+      border: none;
+    }
+
+    @media (max-width: 768px) {
+      .info-panel {
+        max-width: 200px;
+        padding: 15px;
+      }
+
+      .info-panel h1 {
+        font-size: 1rem;
+      }
+
+      .controls {
+        gap: 8px;
+      }
+
+      .btn {
+        font-size: 0.8rem;
+        padding: 8px 16px;
+      }
+
+      .stats {
+        font-size: 0.75rem;
+        padding: 12px 15px;
+      }
+    }
+
+    .attribution {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      font-size: 0.75rem;
+      color: #666;
+      text-align: right;
+      z-index: 10;
+    }
+
+    .attribution a {
+      color: #06B6D4;
+      text-decoration: none;
+    }
+
+    .attribution a:hover {
+      color: #0EA5E9;
+    }
+  </style>
+</head>
+<body>
+  <div class="info-panel">
+    <h1>Wave Frequency</h1>
+    <p class="subtitle">Audio Spectrum Visualizer</p>
+    <p>Dynamic wave patterns responding to frequency bands, simulating audio spectrum visualization.</p>
+    <p style="margin-top: 10px; color: #666; font-size: 0.75rem;">Click to add ripples</p>
+
+    <div class="slider-container">
+      <div class="slider-label">Frequency</div>
+      <input type="range" id="frequencySlider" min="1" max="10" value="3" step="0.1">
+    </div>
+
+    <div class="slider-container">
+      <div class="slider-label">Amplitude</div>
+      <input type="range" id="amplitudeSlider" min="10" max="100" value="50" step="5">
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stats-item">
+      <span class="stats-label">FPS:</span>
+      <span class="stats-value fps" id="fps">60</span>
+    </div>
+    <div class="stats-item">
+      <span class="stats-label">Waves:</span>
+      <span class="stats-value" id="waveCount">5</span>
+    </div>
+    <div class="stats-item">
+      <span class="stats-label">Mode:</span>
+      <span class="stats-value" id="mode">SINE</span>
+    </div>
+  </div>
+
+  <canvas id="canvas"></canvas>
+
+  <div class="controls">
+    <button class="btn" onclick="waves.switchMode()">Switch Mode</button>
+    <button class="btn btn-secondary" onclick="waves.addWave()">Add Wave</button>
+    <button class="btn btn-secondary" onclick="waves.removeWave()">Remove Wave</button>
+    <button class="btn btn-secondary" onclick="waves.togglePause()" id="pauseBtn">Pause</button>
+  </div>
+
+  <div class="attribution">
+    Demo by <a href="https://github.com/Harsh-x01" target="_blank">Harsh</a><br>
+    Created for Katashe Solutions
+  </div>
+
+  <script>
+    class WaveFrequency {
+      constructor(canvasId) {
+        this.canvas = document.getElementById(canvasId);
+        this.ctx = this.canvas.getContext('2d');
+        this.waves = [];
+        this.ripples = [];
+        this.isPaused = false;
+        this.time = 0;
+        this.mode = 'sine'; // sine, bars, circle
+
+        // Configuration
+        this.config = {
+          waveCount: 5,
+          frequency: 3,
+          amplitude: 50,
+          speed: 0.02,
+          colors: [
+            '#06B6D4',
+            '#0EA5E9',
+            '#3B82F6',
+            '#6366F1',
+            '#8B5CF6'
+          ]
+        };
+
+        // Performance tracking
+        this.fps = 60;
+        this.frameCount = 0;
+        this.lastFpsUpdate = performance.now();
+
+        this.init();
+      }
+
+      init() {
+        this.resize();
+        this.createWaves();
+        this.setupEventListeners();
+        this.animate();
+      }
+
+      resize() {
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      }
+
+      setupEventListeners() {
+        window.addEventListener('resize', () => this.resize());
+
+        this.canvas.addEventListener('click', (e) => {
+          this.ripples.push({
+            x: e.clientX,
+            y: e.clientY,
+            radius: 0,
+            maxRadius: 200,
+            alpha: 1
+          });
+        });
+
+        document.getElementById('frequencySlider').addEventListener('input', (e) => {
+          this.config.frequency = parseFloat(e.target.value);
+        });
+
+        document.getElementById('amplitudeSlider').addEventListener('input', (e) => {
+          this.config.amplitude = parseFloat(e.target.value);
+        });
+      }
+
+      createWaves() {
+        this.waves = [];
+        for (let i = 0; i < this.config.waveCount; i++) {
+          this.waves.push({
+            offset: (i / this.config.waveCount) * Math.PI * 2,
+            color: this.config.colors[i % this.config.colors.length],
+            amplitudeMultiplier: 0.5 + (i / this.config.waveCount) * 0.5
+          });
+        }
+        this.updateStats();
+      }
+
+      drawSineWaves() {
+        this.waves.forEach((wave, index) => {
+          this.ctx.beginPath();
+          this.ctx.strokeStyle = wave.color;
+          this.ctx.lineWidth = 3;
+          this.ctx.globalAlpha = 0.7;
+
+          const points = 200;
+          for (let i = 0; i <= points; i++) {
+            const x = (i / points) * this.canvas.width;
+            const frequency = this.config.frequency;
+            const amplitude = this.config.amplitude * wave.amplitudeMultiplier;
+            const y = this.canvas.height / 2 +
+                     Math.sin((i / points) * Math.PI * 2 * frequency + this.time + wave.offset) * amplitude;
+
+            if (i === 0) {
+              this.ctx.moveTo(x, y);
+            } else {
+              this.ctx.lineTo(x, y);
+            }
+          }
+
+          this.ctx.stroke();
+
+          // Draw glow
+          this.ctx.globalAlpha = 0.3;
+          this.ctx.lineWidth = 6;
+          this.ctx.stroke();
+
+          this.ctx.globalAlpha = 1;
+        });
+      }
+
+      drawBars() {
+        const barCount = 64;
+        const barWidth = this.canvas.width / barCount;
+
+        for (let i = 0; i < barCount; i++) {
+          const waveIndex = Math.floor((i / barCount) * this.waves.length);
+          const wave = this.waves[waveIndex];
+
+          const height = Math.abs(
+            Math.sin((i / barCount) * Math.PI * 2 * this.config.frequency + this.time) *
+            this.config.amplitude * 3
+          );
+
+          const x = i * barWidth;
+          const y = this.canvas.height / 2 - height / 2;
+
+          // Draw bar
+          const gradient = this.ctx.createLinearGradient(x, y, x, y + height);
+          gradient.addColorStop(0, wave.color);
+          gradient.addColorStop(1, 'rgba(6, 182, 212, 0.2)');
+
+          this.ctx.fillStyle = gradient;
+          this.ctx.fillRect(x, y, barWidth - 2, height);
+
+          // Draw glow
+          this.ctx.globalAlpha = 0.3;
+          this.ctx.fillRect(x - 1, y - 2, barWidth, height + 4);
+          this.ctx.globalAlpha = 1;
+        }
+      }
+
+      drawCircle() {
+        const centerX = this.canvas.width / 2;
+        const centerY = this.canvas.height / 2;
+        const baseRadius = Math.min(this.canvas.width, this.canvas.height) * 0.2;
+
+        this.waves.forEach((wave, index) => {
+          this.ctx.beginPath();
+          this.ctx.strokeStyle = wave.color;
+          this.ctx.lineWidth = 3;
+          this.ctx.globalAlpha = 0.7;
+
+          const points = 100;
+          for (let i = 0; i <= points; i++) {
+            const angle = (i / points) * Math.PI * 2;
+            const amplitude = this.config.amplitude * wave.amplitudeMultiplier;
+            const radius = baseRadius + (index * 30) +
+                          Math.sin(angle * this.config.frequency + this.time + wave.offset) * amplitude;
+
+            const x = centerX + Math.cos(angle) * radius;
+            const y = centerY + Math.sin(angle) * radius;
+
+            if (i === 0) {
+              this.ctx.moveTo(x, y);
+            } else {
+              this.ctx.lineTo(x, y);
+            }
+          }
+
+          this.ctx.closePath();
+          this.ctx.stroke();
+
+          // Draw glow
+          this.ctx.globalAlpha = 0.3;
+          this.ctx.lineWidth = 6;
+          this.ctx.stroke();
+
+          this.ctx.globalAlpha = 1;
+        });
+      }
+
+      drawRipples() {
+        this.ripples = this.ripples.filter(ripple => {
+          ripple.radius += 3;
+          ripple.alpha -= 0.02;
+
+          if (ripple.alpha <= 0) return false;
+
+          this.ctx.beginPath();
+          this.ctx.arc(ripple.x, ripple.y, ripple.radius, 0, Math.PI * 2);
+          this.ctx.strokeStyle = `rgba(6, 182, 212, ${ripple.alpha})`;
+          this.ctx.lineWidth = 2;
+          this.ctx.stroke();
+
+          return true;
+        });
+      }
+
+      updateFPS() {
+        this.frameCount++;
+        const now = performance.now();
+        const elapsed = now - this.lastFpsUpdate;
+
+        if (elapsed >= 1000) {
+          this.fps = Math.round((this.frameCount * 1000) / elapsed);
+          this.frameCount = 0;
+          this.lastFpsUpdate = now;
+          document.getElementById('fps').textContent = this.fps;
+
+          const fpsElement = document.getElementById('fps');
+          if (this.fps >= 55) {
+            fpsElement.style.color = '#10B981';
+          } else if (this.fps >= 45) {
+            fpsElement.style.color = '#F59E0B';
+          } else {
+            fpsElement.style.color = '#EF4444';
+          }
+        }
+      }
+
+      updateStats() {
+        document.getElementById('waveCount').textContent = this.waves.length;
+        document.getElementById('mode').textContent = this.mode.toUpperCase();
+      }
+
+      animate() {
+        if (!this.isPaused) {
+          // Clear canvas with fade effect
+          this.ctx.fillStyle = 'rgba(10, 10, 10, 0.3)';
+          this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+          // Draw based on mode
+          if (this.mode === 'sine') {
+            this.drawSineWaves();
+          } else if (this.mode === 'bars') {
+            this.drawBars();
+          } else if (this.mode === 'circle') {
+            this.drawCircle();
+          }
+
+          this.drawRipples();
+
+          this.time += this.config.speed;
+          this.updateFPS();
+        }
+
+        requestAnimationFrame(() => this.animate());
+      }
+
+      switchMode() {
+        const modes = ['sine', 'bars', 'circle'];
+        const currentIndex = modes.indexOf(this.mode);
+        this.mode = modes[(currentIndex + 1) % modes.length];
+        this.updateStats();
+      }
+
+      addWave() {
+        if (this.waves.length < 10) {
+          const index = this.waves.length;
+          this.waves.push({
+            offset: (index / this.config.waveCount) * Math.PI * 2,
+            color: this.config.colors[index % this.config.colors.length],
+            amplitudeMultiplier: 0.5 + (index / this.config.waveCount) * 0.5
+          });
+          this.updateStats();
+        }
+      }
+
+      removeWave() {
+        if (this.waves.length > 1) {
+          this.waves.pop();
+          this.updateStats();
+        }
+      }
+
+      togglePause() {
+        this.isPaused = !this.isPaused;
+        document.getElementById('pauseBtn').textContent =
+          this.isPaused ? 'Resume' : 'Pause';
+      }
+    }
+
+    // Initialize
+    const waves = new WaveFrequency('canvas');
+  </script>
+</body>
+</html>

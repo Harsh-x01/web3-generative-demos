@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neural Network - Web3 Demo</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #0A0A0A;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: #FFFFFF;
+    }
+
+    canvas {
+      display: block;
+      cursor: crosshair;
+    }
+
+    .info-panel {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background: rgba(26, 26, 26, 0.95);
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(236, 72, 153, 0.3);
+      backdrop-filter: blur(10px);
+      max-width: 280px;
+      z-index: 10;
+    }
+
+    .info-panel h1 {
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #EC4899 0%, #8B5CF6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 600;
+    }
+
+    .info-panel p {
+      font-size: 0.85rem;
+      color: #999;
+      margin-bottom: 4px;
+      line-height: 1.4;
+    }
+
+    .info-panel .subtitle {
+      font-size: 0.75rem;
+      color: #666;
+      margin-bottom: 15px;
+    }
+
+    .controls {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      background: rgba(26, 26, 26, 0.95);
+      padding: 15px 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(236, 72, 153, 0.3);
+      backdrop-filter: blur(10px);
+      z-index: 10;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #EC4899 0%, #8B5CF6 100%);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.4);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid #EC4899;
+      color: #EC4899;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(236, 72, 153, 0.1);
+    }
+
+    .stats {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(26, 26, 26, 0.95);
+      padding: 15px 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(236, 72, 153, 0.3);
+      backdrop-filter: blur(10px);
+      font-size: 0.85rem;
+      z-index: 10;
+    }
+
+    .stats-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 20px;
+    }
+
+    .stats-label {
+      color: #999;
+    }
+
+    .stats-value {
+      color: #EC4899;
+      font-weight: 600;
+    }
+
+    .fps {
+      color: #10B981;
+    }
+
+    @media (max-width: 768px) {
+      .info-panel {
+        max-width: 200px;
+        padding: 15px;
+      }
+
+      .info-panel h1 {
+        font-size: 1rem;
+      }
+
+      .controls {
+        gap: 8px;
+      }
+
+      .btn {
+        font-size: 0.8rem;
+        padding: 8px 16px;
+      }
+
+      .stats {
+        font-size: 0.75rem;
+        padding: 12px 15px;
+      }
+    }
+
+    .attribution {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      font-size: 0.75rem;
+      color: #666;
+      text-align: right;
+      z-index: 10;
+    }
+
+    .attribution a {
+      color: #EC4899;
+      text-decoration: none;
+    }
+
+    .attribution a:hover {
+      color: #8B5CF6;
+    }
+  </style>
+</head>
+<body>
+  <div class="info-panel">
+    <h1>Neural Network</h1>
+    <p class="subtitle">AI/ML Visualization</p>
+    <p>Animated neural network with signal propagation, showing how data flows through layers of neurons.</p>
+    <p style="margin-top: 10px; color: #666; font-size: 0.75rem;">Watch signals flow through the network</p>
+  </div>
+
+  <div class="stats">
+    <div class="stats-item">
+      <span class="stats-label">FPS:</span>
+      <span class="stats-value fps" id="fps">60</span>
+    </div>
+    <div class="stats-item">
+      <span class="stats-label">Neurons:</span>
+      <span class="stats-value" id="neuronCount">0</span>
+    </div>
+    <div class="stats-item">
+      <span class="stats-label">Signals:</span>
+      <span class="stats-value" id="signalCount">0</span>
+    </div>
+  </div>
+
+  <canvas id="canvas"></canvas>
+
+  <div class="controls">
+    <button class="btn" onclick="network.sendSignal()">Send Signal</button>
+    <button class="btn" onclick="network.sendBurst()">Signal Burst</button>
+    <button class="btn btn-secondary" onclick="network.toggleAutoSignal()" id="autoBtn">Auto: OFF</button>
+    <button class="btn btn-secondary" onclick="network.togglePause()" id="pauseBtn">Pause</button>
+  </div>
+
+  <div class="attribution">
+    Demo by <a href="https://github.com/Harsh-x01" target="_blank">Harsh</a><br>
+    Created for Katashe Solutions
+  </div>
+
+  <script>
+    class NeuralNetwork {
+      constructor(canvasId) {
+        this.canvas = document.getElementById(canvasId);
+        this.ctx = this.canvas.getContext('2d');
+        this.neurons = [];
+        this.connections = [];
+        this.signals = [];
+        this.isPaused = false;
+        this.autoSignal = false;
+
+        // Configuration
+        this.config = {
+          layers: window.innerWidth > 768 ? [5, 8, 8, 5] : [4, 6, 6, 4],
+          neuronRadius: 15,
+          connectionColor: '#EC4899',
+          neuronColor: '#8B5CF6',
+          signalColor: '#EC4899',
+          signalSpeed: 3,
+          signalInterval: 2000
+        };
+
+        // Performance tracking
+        this.fps = 60;
+        this.frameCount = 0;
+        this.lastFpsUpdate = performance.now();
+        this.lastSignalTime = performance.now();
+
+        this.init();
+      }
+
+      init() {
+        this.resize();
+        this.createNetwork();
+        this.setupEventListeners();
+        this.animate();
+      }
+
+      resize() {
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+        this.createNetwork();
+      }
+
+      setupEventListeners() {
+        window.addEventListener('resize', () => this.resize());
+
+        this.canvas.addEventListener('click', () => {
+          this.sendSignal();
+        });
+      }
+
+      createNetwork() {
+        this.neurons = [];
+        this.connections = [];
+
+        const layerSpacing = this.canvas.width / (this.config.layers.length + 1);
+
+        // Create neurons
+        this.config.layers.forEach((neuronCount, layerIndex) => {
+          const layer = [];
+          const layerHeight = this.canvas.height;
+          const neuronSpacing = layerHeight / (neuronCount + 1);
+
+          for (let i = 0; i < neuronCount; i++) {
+            const neuron = {
+              x: layerSpacing * (layerIndex + 1),
+              y: neuronSpacing * (i + 1),
+              layer: layerIndex,
+              index: i,
+              activation: 0,
+              targetActivation: 0
+            };
+            layer.push(neuron);
+            this.neurons.push(neuron);
+          }
+        });
+
+        // Create connections
+        for (let i = 0; i < this.config.layers.length - 1; i++) {
+          const currentLayer = this.neurons.filter(n => n.layer === i);
+          const nextLayer = this.neurons.filter(n => n.layer === i + 1);
+
+          currentLayer.forEach(n1 => {
+            nextLayer.forEach(n2 => {
+              this.connections.push({
+                from: n1,
+                to: n2,
+                weight: Math.random(),
+                activity: 0
+              });
+            });
+          });
+        }
+
+        this.updateStats();
+      }
+
+      sendSignal() {
+        const inputNeurons = this.neurons.filter(n => n.layer === 0);
+        const randomInput = inputNeurons[Math.floor(Math.random() * inputNeurons.length)];
+
+        this.signals.push({
+          currentNeuron: randomInput,
+          progress: 0,
+          nextNeuron: null,
+          path: [randomInput]
+        });
+      }
+
+      sendBurst() {
+        for (let i = 0; i < 5; i++) {
+          setTimeout(() => this.sendSignal(), i * 100);
+        }
+      }
+
+      updateSignals() {
+        this.signals = this.signals.filter(signal => {
+          // Find next neuron if needed
+          if (!signal.nextNeuron) {
+            const possibleConnections = this.connections.filter(
+              c => c.from === signal.currentNeuron
+            );
+
+            if (possibleConnections.length === 0) {
+              // End of network
+              return false;
+            }
+
+            const connection = possibleConnections[
+              Math.floor(Math.random() * possibleConnections.length)
+            ];
+            signal.nextNeuron = connection.to;
+            signal.connection = connection;
+          }
+
+          // Move signal
+          signal.progress += this.config.signalSpeed;
+
+          // Calculate position
+          const dx = signal.nextNeuron.x - signal.currentNeuron.x;
+          const dy = signal.nextNeuron.y - signal.currentNeuron.y;
+          const totalDistance = Math.sqrt(dx * dx + dy * dy);
+
+          if (signal.progress >= totalDistance) {
+            // Reached next neuron
+            signal.currentNeuron = signal.nextNeuron;
+            signal.nextNeuron = null;
+            signal.progress = 0;
+            signal.path.push(signal.currentNeuron);
+
+            // Activate neuron
+            signal.currentNeuron.targetActivation = 1;
+          }
+
+          return true;
+        });
+
+        this.updateStats();
+      }
+
+      drawConnections() {
+        this.connections.forEach(conn => {
+          this.ctx.beginPath();
+          this.ctx.moveTo(conn.from.x, conn.from.y);
+          this.ctx.lineTo(conn.to.x, conn.to.y);
+
+          const opacity = 0.15 + conn.activity * 0.5;
+          this.ctx.strokeStyle = `rgba(236, 72, 153, ${opacity})`;
+          this.ctx.lineWidth = 1 + conn.activity * 2;
+          this.ctx.stroke();
+
+          // Decay activity
+          conn.activity *= 0.95;
+        });
+      }
+
+      drawNeurons() {
+        this.neurons.forEach(neuron => {
+          // Update activation
+          neuron.activation += (neuron.targetActivation - neuron.activation) * 0.1;
+          neuron.targetActivation *= 0.9;
+
+          // Draw glow based on activation
+          if (neuron.activation > 0.1) {
+            const gradient = this.ctx.createRadialGradient(
+              neuron.x, neuron.y, 0,
+              neuron.x, neuron.y, this.config.neuronRadius * 2
+            );
+            gradient.addColorStop(0, `rgba(236, 72, 153, ${neuron.activation * 0.8})`);
+            gradient.addColorStop(1, 'rgba(236, 72, 153, 0)');
+
+            this.ctx.beginPath();
+            this.ctx.arc(neuron.x, neuron.y, this.config.neuronRadius * 2, 0, Math.PI * 2);
+            this.ctx.fillStyle = gradient;
+            this.ctx.fill();
+          }
+
+          // Draw neuron
+          this.ctx.beginPath();
+          this.ctx.arc(neuron.x, neuron.y, this.config.neuronRadius, 0, Math.PI * 2);
+
+          const neuronGradient = this.ctx.createRadialGradient(
+            neuron.x - 5, neuron.y - 5, 0,
+            neuron.x, neuron.y, this.config.neuronRadius
+          );
+          neuronGradient.addColorStop(0, '#A78BFA');
+          neuronGradient.addColorStop(1, '#8B5CF6');
+
+          this.ctx.fillStyle = neuronGradient;
+          this.ctx.fill();
+
+          // Draw border
+          this.ctx.strokeStyle = `rgba(236, 72, 153, ${0.5 + neuron.activation * 0.5})`;
+          this.ctx.lineWidth = 2;
+          this.ctx.stroke();
+        });
+      }
+
+      drawSignals() {
+        this.signals.forEach(signal => {
+          if (signal.nextNeuron) {
+            const dx = signal.nextNeuron.x - signal.currentNeuron.x;
+            const dy = signal.nextNeuron.y - signal.currentNeuron.y;
+            const totalDistance = Math.sqrt(dx * dx + dy * dy);
+            const progress = signal.progress / totalDistance;
+
+            const x = signal.currentNeuron.x + dx * progress;
+            const y = signal.currentNeuron.y + dy * progress;
+
+            // Activate connection
+            if (signal.connection) {
+              signal.connection.activity = 1;
+            }
+
+            // Draw signal
+            const gradient = this.ctx.createRadialGradient(x, y, 0, x, y, 8);
+            gradient.addColorStop(0, '#FFFFFF');
+            gradient.addColorStop(0.5, '#EC4899');
+            gradient.addColorStop(1, 'rgba(236, 72, 153, 0)');
+
+            this.ctx.beginPath();
+            this.ctx.arc(x, y, 8, 0, Math.PI * 2);
+            this.ctx.fillStyle = gradient;
+            this.ctx.fill();
+          }
+        });
+      }
+
+      updateFPS() {
+        this.frameCount++;
+        const now = performance.now();
+        const elapsed = now - this.lastFpsUpdate;
+
+        if (elapsed >= 1000) {
+          this.fps = Math.round((this.frameCount * 1000) / elapsed);
+          this.frameCount = 0;
+          this.lastFpsUpdate = now;
+          document.getElementById('fps').textContent = this.fps;
+
+          const fpsElement = document.getElementById('fps');
+          if (this.fps >= 55) {
+            fpsElement.style.color = '#10B981';
+          } else if (this.fps >= 45) {
+            fpsElement.style.color = '#F59E0B';
+          } else {
+            fpsElement.style.color = '#EF4444';
+          }
+        }
+
+        // Auto signal
+        if (this.autoSignal && now - this.lastSignalTime > this.config.signalInterval) {
+          this.sendSignal();
+          this.lastSignalTime = now;
+        }
+      }
+
+      updateStats() {
+        document.getElementById('neuronCount').textContent = this.neurons.length;
+        document.getElementById('signalCount').textContent = this.signals.length;
+      }
+
+      animate() {
+        if (!this.isPaused) {
+          // Clear canvas
+          this.ctx.fillStyle = 'rgba(10, 10, 10, 0.2)';
+          this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+          this.updateSignals();
+          this.drawConnections();
+          this.drawNeurons();
+          this.drawSignals();
+          this.updateFPS();
+        }
+
+        requestAnimationFrame(() => this.animate());
+      }
+
+      toggleAutoSignal() {
+        this.autoSignal = !this.autoSignal;
+        document.getElementById('autoBtn').textContent =
+          `Auto: ${this.autoSignal ? 'ON' : 'OFF'}`;
+      }
+
+      togglePause() {
+        this.isPaused = !this.isPaused;
+        document.getElementById('pauseBtn').textContent =
+          this.isPaused ? 'Resume' : 'Pause';
+      }
+    }
+
+    // Initialize
+    const network = new NeuralNetwork('canvas');
+  </script>
+</body>
+</html>
