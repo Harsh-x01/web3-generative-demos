@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blockchain Network Visualization - Web3 Demo</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #0A0A0A;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: #FFFFFF;
+    }
+
+    canvas {
+      display: block;
+      cursor: crosshair;
+    }
+
+    .info-panel {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background: rgba(26, 26, 26, 0.95);
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(99, 91, 255, 0.3);
+      backdrop-filter: blur(10px);
+      max-width: 280px;
+      z-index: 10;
+    }
+
+    .info-panel h1 {
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+      color: #635BFF;
+      font-weight: 600;
+    }
+
+    .info-panel p {
+      font-size: 0.85rem;
+      color: #999;
+      margin-bottom: 4px;
+      line-height: 1.4;
+    }
+
+    .info-panel .subtitle {
+      font-size: 0.75rem;
+      color: #666;
+      margin-bottom: 15px;
+    }
+
+    .controls {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      background: rgba(26, 26, 26, 0.95);
+      padding: 15px 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(99, 91, 255, 0.3);
+      backdrop-filter: blur(10px);
+      z-index: 10;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #635BFF 0%, #4F46E5 100%);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(99, 91, 255, 0.4);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid #635BFF;
+      color: #635BFF;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(99, 91, 255, 0.1);
+    }
+
+    .stats {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(26, 26, 26, 0.95);
+      padding: 15px 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(99, 91, 255, 0.3);
+      backdrop-filter: blur(10px);
+      font-size: 0.85rem;
+      z-index: 10;
+    }
+
+    .stats-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 20px;
+    }
+
+    .stats-label {
+      color: #999;
+    }
+
+    .stats-value {
+      color: #635BFF;
+      font-weight: 600;
+    }
+
+    .fps {
+      color: #10B981;
+    }
+
+    @media (max-width: 768px) {
+      .info-panel {
+        max-width: 200px;
+        padding: 15px;
+      }
+
+      .info-panel h1 {
+        font-size: 1rem;
+      }
+
+      .controls {
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .btn {
+        font-size: 0.8rem;
+        padding: 8px 16px;
+      }
+
+      .stats {
+        font-size: 0.75rem;
+        padding: 12px 15px;
+      }
+    }
+
+    .attribution {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      font-size: 0.75rem;
+      color: #666;
+      text-align: right;
+      z-index: 10;
+    }
+
+    .attribution a {
+      color: #635BFF;
+      text-decoration: none;
+    }
+
+    .attribution a:hover {
+      color: #06B6D4;
+    }
+  </style>
+</head>
+<body>
+  <div class="info-panel">
+    <h1>Blockchain Network</h1>
+    <p class="subtitle">Decentralized Node Visualization</p>
+    <p>Nodes connect when within range, forming an organic decentralized network.</p>
+    <p style="margin-top: 10px; color: #666; font-size: 0.75rem;">Move your mouse to interact</p>
+  </div>
+
+  <div class="stats">
+    <div class="stats-item">
+      <span class="stats-label">FPS:</span>
+      <span class="stats-value fps" id="fps">60</span>
+    </div>
+    <div class="stats-item">
+      <span class="stats-label">Nodes:</span>
+      <span class="stats-value" id="nodeCount">40</span>
+    </div>
+    <div class="stats-item">
+      <span class="stats-label">Connections:</span>
+      <span class="stats-value" id="connectionCount">0</span>
+    </div>
+  </div>
+
+  <canvas id="canvas"></canvas>
+
+  <div class="controls">
+    <button class="btn" onclick="network.addNodes(5)">Add Nodes (+5)</button>
+    <button class="btn btn-secondary" onclick="network.removeNodes(5)">Remove (-5)</button>
+    <button class="btn btn-secondary" onclick="network.togglePause()" id="pauseBtn">Pause</button>
+    <button class="btn btn-secondary" onclick="network.reset()">Reset</button>
+  </div>
+
+  <div class="attribution">
+    Demo by <a href="https://github.com/Harsh-x01" target="_blank">Harsh</a><br>
+    Created for Katashe Solutions
+  </div>
+
+  <script>
+    class BlockchainNetwork {
+      constructor(canvasId) {
+        this.canvas = document.getElementById(canvasId);
+        this.ctx = this.canvas.getContext('2d');
+        this.nodes = [];
+        this.isPaused = false;
+        this.mouse = { x: null, y: null };
+
+        // Configuration
+        this.config = {
+          nodeCount: window.innerWidth > 768 ? 40 : 25,
+          nodeRadius: { min: 2, max: 4 },
+          speed: 0.4,
+          connectionDistance: 150,
+          mouseInteractionRadius: 200,
+          nodeColor: '#635BFF',
+          connectionColor: '#635BFF',
+          glowIntensity: 15,
+          mouseRepelForce: 0.05
+        };
+
+        // Performance tracking
+        this.lastFrameTime = performance.now();
+        this.fps = 60;
+        this.frameCount = 0;
+        this.lastFpsUpdate = performance.now();
+
+        this.init();
+      }
+
+      init() {
+        this.resize();
+        this.createNodes();
+        this.setupEventListeners();
+        this.animate();
+      }
+
+      resize() {
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      }
+
+      setupEventListeners() {
+        window.addEventListener('resize', () => this.resize());
+
+        this.canvas.addEventListener('mousemove', (e) => {
+          this.mouse.x = e.clientX;
+          this.mouse.y = e.clientY;
+        });
+
+        this.canvas.addEventListener('mouseleave', () => {
+          this.mouse.x = null;
+          this.mouse.y = null;
+        });
+
+        this.canvas.addEventListener('click', (e) => {
+          // Add node at click position
+          this.nodes.push({
+            x: e.clientX,
+            y: e.clientY,
+            vx: (Math.random() - 0.5) * this.config.speed,
+            vy: (Math.random() - 0.5) * this.config.speed,
+            radius: Math.random() * (this.config.nodeRadius.max - this.config.nodeRadius.min) + this.config.nodeRadius.min
+          });
+          this.updateStats();
+        });
+      }
+
+      createNodes() {
+        this.nodes = [];
+        for (let i = 0; i < this.config.nodeCount; i++) {
+          this.nodes.push(this.createNode());
+        }
+        this.updateStats();
+      }
+
+      createNode() {
+        return {
+          x: Math.random() * this.canvas.width,
+          y: Math.random() * this.canvas.height,
+          vx: (Math.random() - 0.5) * this.config.speed,
+          vy: (Math.random() - 0.5) * this.config.speed,
+          radius: Math.random() * (this.config.nodeRadius.max - this.config.nodeRadius.min) + this.config.nodeRadius.min
+        };
+      }
+
+      updateNodes() {
+        this.nodes.forEach(node => {
+          // Mouse interaction - repel nodes
+          if (this.mouse.x !== null && this.mouse.y !== null) {
+            const dx = node.x - this.mouse.x;
+            const dy = node.y - this.mouse.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+
+            if (distance < this.config.mouseInteractionRadius) {
+              const force = (1 - distance / this.config.mouseInteractionRadius) * this.config.mouseRepelForce;
+              node.vx += (dx / distance) * force;
+              node.vy += (dy / distance) * force;
+            }
+          }
+
+          // Update position
+          node.x += node.vx;
+          node.y += node.vy;
+
+          // Damping to prevent infinite acceleration
+          node.vx *= 0.99;
+          node.vy *= 0.99;
+
+          // Bounce off walls with some randomness
+          if (node.x < 0 || node.x > this.canvas.width) {
+            node.vx *= -1;
+            node.x = Math.max(0, Math.min(this.canvas.width, node.x));
+            node.vy += (Math.random() - 0.5) * 0.1; // Add some randomness
+          }
+          if (node.y < 0 || node.y > this.canvas.height) {
+            node.vy *= -1;
+            node.y = Math.max(0, Math.min(this.canvas.height, node.y));
+            node.vx += (Math.random() - 0.5) * 0.1; // Add some randomness
+          }
+
+          // Keep speed in check
+          const speed = Math.sqrt(node.vx * node.vx + node.vy * node.vy);
+          if (speed > this.config.speed * 2) {
+            node.vx = (node.vx / speed) * this.config.speed * 2;
+            node.vy = (node.vy / speed) * this.config.speed * 2;
+          }
+        });
+      }
+
+      drawConnections() {
+        let connectionCount = 0;
+
+        for (let i = 0; i < this.nodes.length; i++) {
+          for (let j = i + 1; j < this.nodes.length; j++) {
+            const dx = this.nodes[i].x - this.nodes[j].x;
+            const dy = this.nodes[i].y - this.nodes[j].y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+
+            if (distance < this.config.connectionDistance) {
+              const opacity = (1 - distance / this.config.connectionDistance) * 0.5;
+
+              this.ctx.beginPath();
+              this.ctx.strokeStyle = `rgba(99, 91, 255, ${opacity})`;
+              this.ctx.lineWidth = 1;
+              this.ctx.moveTo(this.nodes[i].x, this.nodes[i].y);
+              this.ctx.lineTo(this.nodes[j].x, this.nodes[j].y);
+              this.ctx.stroke();
+
+              connectionCount++;
+            }
+          }
+        }
+
+        // Update connection count display
+        document.getElementById('connectionCount').textContent = connectionCount;
+      }
+
+      drawNodes() {
+        this.nodes.forEach(node => {
+          // Draw glow
+          const gradient = this.ctx.createRadialGradient(
+            node.x, node.y, 0,
+            node.x, node.y, node.radius + this.config.glowIntensity
+          );
+          gradient.addColorStop(0, 'rgba(99, 91, 255, 0.8)');
+          gradient.addColorStop(1, 'rgba(99, 91, 255, 0)');
+
+          this.ctx.beginPath();
+          this.ctx.arc(node.x, node.y, node.radius + this.config.glowIntensity, 0, Math.PI * 2);
+          this.ctx.fillStyle = gradient;
+          this.ctx.fill();
+
+          // Draw node core
+          this.ctx.beginPath();
+          this.ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
+          this.ctx.fillStyle = this.config.nodeColor;
+          this.ctx.fill();
+
+          // Add highlight
+          this.ctx.beginPath();
+          this.ctx.arc(node.x - node.radius * 0.3, node.y - node.radius * 0.3, node.radius * 0.4, 0, Math.PI * 2);
+          this.ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+          this.ctx.fill();
+        });
+      }
+
+      updateFPS() {
+        this.frameCount++;
+        const now = performance.now();
+        const elapsed = now - this.lastFpsUpdate;
+
+        if (elapsed >= 1000) {
+          this.fps = Math.round((this.frameCount * 1000) / elapsed);
+          this.frameCount = 0;
+          this.lastFpsUpdate = now;
+          document.getElementById('fps').textContent = this.fps;
+
+          // Color code FPS
+          const fpsElement = document.getElementById('fps');
+          if (this.fps >= 55) {
+            fpsElement.style.color = '#10B981';
+          } else if (this.fps >= 45) {
+            fpsElement.style.color = '#F59E0B';
+          } else {
+            fpsElement.style.color = '#EF4444';
+          }
+        }
+      }
+
+      updateStats() {
+        document.getElementById('nodeCount').textContent = this.nodes.length;
+      }
+
+      animate() {
+        if (!this.isPaused) {
+          // Clear with trail effect
+          this.ctx.fillStyle = 'rgba(10, 10, 10, 0.15)';
+          this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+          this.updateNodes();
+          this.drawConnections();
+          this.drawNodes();
+
+          this.updateFPS();
+        }
+
+        requestAnimationFrame(() => this.animate());
+      }
+
+      addNodes(count) {
+        for (let i = 0; i < count; i++) {
+          this.nodes.push(this.createNode());
+        }
+        this.updateStats();
+      }
+
+      removeNodes(count) {
+        if (this.nodes.length > count) {
+          this.nodes.splice(-count);
+          this.updateStats();
+        }
+      }
+
+      togglePause() {
+        this.isPaused = !this.isPaused;
+        document.getElementById('pauseBtn').textContent = this.isPaused ? 'Resume' : 'Pause';
+      }
+
+      reset() {
+        this.createNodes();
+        this.isPaused = false;
+        document.getElementById('pauseBtn').textContent = 'Pause';
+      }
+    }
+
+    // Initialize
+    const network = new BlockchainNetwork('canvas');
+  </script>
+</body>
+</html>

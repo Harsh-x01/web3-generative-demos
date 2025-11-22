@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Flow Visualization - Web3 Demo</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #0A0A0A;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: #FFFFFF;
+    }
+
+    canvas {
+      display: block;
+    }
+
+    .info-panel {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background: rgba(26, 26, 26, 0.95);
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      backdrop-filter: blur(10px);
+      max-width: 280px;
+      z-index: 10;
+    }
+
+    .info-panel h1 {
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #06B6D4 0%, #10B981 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 600;
+    }
+
+    .info-panel p {
+      font-size: 0.85rem;
+      color: #999;
+      margin-bottom: 4px;
+      line-height: 1.4;
+    }
+
+    .info-panel .subtitle {
+      font-size: 0.75rem;
+      color: #666;
+      margin-bottom: 15px;
+    }
+
+    .legend {
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 0.8rem;
+    }
+
+    .legend-color {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .controls {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      background: rgba(26, 26, 26, 0.95);
+      padding: 15px 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      backdrop-filter: blur(10px);
+      z-index: 10;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #06B6D4 0%, #0891B2 100%);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(6, 182, 212, 0.4);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid #06B6D4;
+      color: #06B6D4;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(6, 182, 212, 0.1);
+    }
+
+    .stats {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(26, 26, 26, 0.95);
+      padding: 15px 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      backdrop-filter: blur(10px);
+      font-size: 0.85rem;
+      z-index: 10;
+    }
+
+    .stats-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 20px;
+    }
+
+    .stats-label {
+      color: #999;
+    }
+
+    .stats-value {
+      color: #06B6D4;
+      font-weight: 600;
+    }
+
+    .fps {
+      color: #10B981;
+    }
+
+    @media (max-width: 768px) {
+      .info-panel {
+        max-width: 200px;
+        padding: 15px;
+      }
+
+      .info-panel h1 {
+        font-size: 1rem;
+      }
+
+      .controls {
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .btn {
+        font-size: 0.8rem;
+        padding: 8px 16px;
+      }
+    }
+
+    .attribution {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      font-size: 0.75rem;
+      color: #666;
+      text-align: right;
+      z-index: 10;
+    }
+
+    .attribution a {
+      color: #06B6D4;
+      text-decoration: none;
+    }
+
+    .attribution a:hover {
+      color: #10B981;
+    }
+  </style>
+</head>
+<body>
+  <div class="info-panel">
+    <h1>Data Flow</h1>
+    <p class="subtitle">Decentralized Transaction Stream</p>
+    <p>Particles represent data flowing through a decentralized network.</p>
+    
+    <div class="legend">
+      <div class="legend-item">
+        <div class="legend-color" style="background: #06B6D4;"></div>
+        <span>DeFi Transactions</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color" style="background: #7C3AED;"></div>
+        <span>Smart Contracts</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color" style="background: #10B981;"></div>
+        <span>Token Transfers</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stats-item">
+      <span class="stats-label">FPS:</span>
+      <span class="stats-value fps" id="fps">60</span>
+    </div>
+    <div class="stats-item">
+      <span class="stats-label">Active:</span>
+      <span class="stats-value" id="particleCount">0</span>
+    </div>
+    <div class="stats-item">
+      <span class="stats-label">Rate:</span>
+      <span class="stats-value" id="spawnRate">Normal</span>
+    </div>
+  </div>
+
+  <canvas id="canvas"></canvas>
+
+  <div class="controls">
+    <button class="btn" onclick="dataFlow.increaseSpawnRate()">Increase Flow</button>
+    <button class="btn btn-secondary" onclick="dataFlow.decreaseSpawnRate()">Decrease Flow</button>
+    <button class="btn btn-secondary" onclick="dataFlow.togglePause()" id="pauseBtn">Pause</button>
+    <button class="btn btn-secondary" onclick="dataFlow.burst()">Burst</button>
+  </div>
+
+  <div class="attribution">
+    Demo by <a href="https://github.com/Harsh-x01" target="_blank">Harsh</a><br>
+    Created for Katashe Solutions
+  </div>
+
+  <script>
+    class DataFlowViz {
+      constructor(canvasId) {
+        this.canvas = document.getElementById(canvasId);
+        this.ctx = this.canvas.getContext('2d');
+        this.particles = [];
+        this.isPaused = false;
+        
+        // Configuration
+        this.config = {
+          maxParticles: window.innerWidth > 768 ? 150 : 80,
+          spawnRate: 3, // particles per frame
+          baseSpawnRate: 3,
+          particleSpeed: { min: 1, max: 3 },
+          particleSize: { min: 1.5, max: 3 },
+          trailLength: 0.08,
+          colors: [
+            { r: 6, g: 182, b: 212, name: 'DeFi' },      // Cyan
+            { r: 124, g: 58, b: 237, name: 'Contract' }, // Purple
+            { r: 16, g: 185, b: 129, name: 'Token' }     // Green
+          ]
+        };
+        
+        // Performance tracking
+        this.frameCount = 0;
+        this.lastFpsUpdate = performance.now();
+        this.fps = 60;
+        
+        this.init();
+      }
+      
+      init() {
+        this.resize();
+        this.animate();
+        
+        window.addEventListener('resize', () => this.resize());
+      }
+      
+      resize() {
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      }
+      
+      createParticle() {
+        const color = this.config.colors[Math.floor(Math.random() * this.config.colors.length)];
+        const speed = Math.random() * (this.config.particleSpeed.max - this.config.particleSpeed.min) + this.config.particleSpeed.min;
+        
+        return {
+          x: Math.random() * this.canvas.width,
+          y: this.canvas.height + 10,
+          vx: (Math.random() - 0.5) * 0.8,
+          vy: -speed,
+          radius: Math.random() * (this.config.particleSize.max - this.config.particleSize.min) + this.config.particleSize.min,
+          color: color,
+          life: 1.0,
+          maxLife: 1.0,
+          fadeRate: 0.003 + Math.random() * 0.002
+        };
+      }
+      
+      updateParticles() {
+        // Spawn new particles
+        if (!this.isPaused && this.particles.length < this.config.maxParticles) {
+          for (let i = 0; i < this.config.spawnRate; i++) {
+            if (Math.random() > 0.3) { // 70% chance to spawn
+              this.particles.push(this.createParticle());
+            }
+          }
+        }
+        
+        // Update existing particles
+        this.particles = this.particles.filter(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life -= p.fadeRate;
+          
+          // Add slight horizontal drift variation
+          p.vx += (Math.random() - 0.5) * 0.05;
+          p.vx *= 0.98; // Damping
+          
+          // Keep particle alive if still in view and has life
+          return p.life > 0 && p.y > -50;
+        });
+        
+        // Update particle count display
+        document.getElementById('particleCount').textContent = this.particles.length;
+      }
+      
+      drawParticles() {
+        this.particles.forEach(p => {
+          const alpha = p.life;
+          
+          // Draw glow
+          const glowSize = p.radius * 4;
+          const gradient = this.ctx.createRadialGradient(
+            p.x, p.y, 0,
+            p.x, p.y, glowSize
+          );
+          gradient.addColorStop(0, `rgba(${p.color.r}, ${p.color.g}, ${p.color.b}, ${alpha * 0.8})`);
+          gradient.addColorStop(1, `rgba(${p.color.r}, ${p.color.g}, ${p.color.b}, 0)`);
+          
+          this.ctx.beginPath();
+          this.ctx.arc(p.x, p.y, glowSize, 0, Math.PI * 2);
+          this.ctx.fillStyle = gradient;
+          this.ctx.fill();
+          
+          // Draw core particle
+          this.ctx.beginPath();
+          this.ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          this.ctx.fillStyle = `rgba(${p.color.r}, ${p.color.g}, ${p.color.b}, ${alpha})`;
+          this.ctx.fill();
+          
+          // Draw highlight
+          this.ctx.beginPath();
+          this.ctx.arc(p.x - p.radius * 0.3, p.y - p.radius * 0.3, p.radius * 0.4, 0, Math.PI * 2);
+          this.ctx.fillStyle = `rgba(255, 255, 255, ${alpha * 0.5})`;
+          this.ctx.fill();
+        });
+      }
+      
+      updateFPS() {
+        this.frameCount++;
+        const now = performance.now();
+        const elapsed = now - this.lastFpsUpdate;
+        
+        if (elapsed >= 1000) {
+          this.fps = Math.round((this.frameCount * 1000) / elapsed);
+          this.frameCount = 0;
+          this.lastFpsUpdate = now;
+          document.getElementById('fps').textContent = this.fps;
+          
+          // Color code FPS
+          const fpsElement = document.getElementById('fps');
+          if (this.fps >= 55) {
+            fpsElement.style.color = '#10B981';
+          } else if (this.fps >= 45) {
+            fpsElement.style.color = '#F59E0B';
+          } else {
+            fpsElement.style.color = '#EF4444';
+          }
+        }
+      }
+      
+      animate() {
+        if (!this.isPaused) {
+          // Trail effect - paint over with slight transparency
+          this.ctx.fillStyle = `rgba(10, 10, 10, ${this.config.trailLength})`;
+          this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+          
+          this.updateParticles();
+          this.drawParticles();
+          
+          this.updateFPS();
+        }
+        
+        requestAnimationFrame(() => this.animate());
+      }
+      
+      increaseSpawnRate() {
+        this.config.spawnRate = Math.min(this.config.spawnRate + 2, 15);
+        this.updateSpawnRateDisplay();
+      }
+      
+      decreaseSpawnRate() {
+        this.config.spawnRate = Math.max(this.config.spawnRate - 2, 1);
+        this.updateSpawnRateDisplay();
+      }
+      
+      updateSpawnRateDisplay() {
+        const rates = ['Very Low', 'Low', 'Normal', 'High', 'Very High', 'Extreme'];
+        const index = Math.min(Math.floor(this.config.spawnRate / 3), rates.length - 1);
+        document.getElementById('spawnRate').textContent = rates[index];
+      }
+      
+      burst() {
+        // Create a burst of particles
+        for (let i = 0; i < 30; i++) {
+          this.particles.push(this.createParticle());
+        }
+      }
+      
+      togglePause() {
+        this.isPaused = !this.isPaused;
+        document.getElementById('pauseBtn').textContent = this.isPaused ? 'Resume' : 'Pause';
+      }
+    }
+
+    // Initialize
+    const dataFlow = new DataFlowViz('canvas');
+  </script>
+</body>
+</html>

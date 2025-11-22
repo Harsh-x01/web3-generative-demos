@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Web3 Generative Art Demos created for Katashe Solutions application">
+  <title>Web3 Generative Art Demos - Harsh</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+      background: #0A0A0A;
+      color: #FFFFFF;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    header {
+      margin-bottom: 60px;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 3rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #635BFF 0%, #06B6D4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      font-size: 1.25rem;
+      color: #999;
+      margin-bottom: 20px;
+    }
+
+    .intro {
+      max-width: 800px;
+      margin: 0 auto 40px;
+      color: #CCC;
+      font-size: 1.1rem;
+      line-height: 1.8;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(99, 91, 255, 0.2);
+      color: #635BFF;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      margin: 5px;
+      border: 1px solid rgba(99, 91, 255, 0.3);
+    }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 30px;
+      margin: 60px 0;
+    }
+
+    .demo-card {
+      background: #1A1A1A;
+      border-radius: 16px;
+      padding: 0;
+      border: 1px solid #2A2A2A;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .demo-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #635BFF 0%, #06B6D4 100%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .demo-card:hover {
+      border-color: #635BFF;
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(99, 91, 255, 0.2);
+    }
+
+    .demo-card:hover::before {
+      opacity: 1;
+    }
+
+    .demo-preview {
+      width: 100%;
+      height: 200px;
+      background: linear-gradient(135deg, #0A0A0A 0%, #1A1A1A 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .demo-preview::after {
+      content: '▶ View Demo';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(99, 91, 255, 0.9);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 8px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    .demo-card:hover .demo-preview::after {
+      opacity: 1;
+    }
+
+    .demo-icon {
+      font-size: 3rem;
+      opacity: 0.3;
+    }
+
+    .demo-content {
+      padding: 30px;
+    }
+
+    .demo-number {
+      display: inline-block;
+      width: 40px;
+      height: 40px;
+      background: rgba(99, 91, 255, 0.2);
+      border-radius: 50%;
+      text-align: center;
+      line-height: 40px;
+      font-weight: 700;
+      color: #635BFF;
+      margin-bottom: 20px;
+      border: 2px solid rgba(99, 91, 255, 0.3);
+    }
+
+    .demo-card h3 {
+      color: #FFFFFF;
+      font-size: 1.5rem;
+      margin-bottom: 15px;
+      font-weight: 600;
+    }
+
+    .demo-card p {
+      color: #CCC;
+      margin-bottom: 15px;
+      line-height: 1.7;
+    }
+
+    .tech-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 20px 0;
+    }
+
+    .tech-tag {
+      background: rgba(6, 182, 212, 0.1);
+      color: #06B6D4;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      border: 1px solid rgba(6, 182, 212, 0.2);
+    }
+
+    .btn {
+      display: inline-block;
+      background: linear-gradient(135deg, #635BFF 0%, #4F46E5 100%);
+      color: white;
+      padding: 14px 28px;
+      text-decoration: none;
+      border-radius: 8px;
+      margin-top: 15px;
+      margin-right: 10px;
+      transition: all 0.3s ease;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(99, 91, 255, 0.4);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 2px solid #635BFF;
+      color: #635BFF;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(99, 91, 255, 0.1);
+      box-shadow: 0 8px 20px rgba(99, 91, 255, 0.2);
+    }
+
+    .about-section {
+      margin-top: 80px;
+      padding: 40px;
+      background: linear-gradient(135deg, rgba(99, 91, 255, 0.1) 0%, rgba(6, 182, 212, 0.1) 100%);
+      border-radius: 16px;
+      border: 1px solid rgba(99, 91, 255, 0.2);
+    }
+
+    .about-section h2 {
+      font-size: 2rem;
+      margin-bottom: 20px;
+      color: #FFFFFF;
+    }
+
+    .about-section ul {
+      list-style: none;
+      margin: 20px 0;
+      color: #CCC;
+    }
+
+    .about-section li {
+      padding: 12px 0;
+      padding-left: 30px;
+      position: relative;
+    }
+
+    .about-section li::before {
+      content: '→';
+      position: absolute;
+      left: 0;
+      color: #635BFF;
+      font-weight: bold;
+    }
+
+    .contact-info {
+      margin-top: 30px;
+      padding-top: 30px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .contact-info a {
+      color: #635BFF;
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+
+    .contact-info a:hover {
+      color: #06B6D4;
+    }
+
+    footer {
+      margin-top: 80px;
+      padding: 40px 0;
+      text-align: center;
+      border-top: 1px solid #2A2A2A;
+      color: #666;
+    }
+
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 2rem;
+      }
+
+      .demo-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .container {
+        padding: 20px;
+      }
+
+      .about-section {
+        padding: 25px;
+      }
+    }
+
+    /* Loading animation for demo cards */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .demo-card {
+      animation: fadeInUp 0.6s ease forwards;
+    }
+
+    .demo-card:nth-child(1) { animation-delay: 0.1s; }
+    .demo-card:nth-child(2) { animation-delay: 0.2s; }
+    .demo-card:nth-child(3) { animation-delay: 0.3s; }
+
+    .feature-highlight {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 8px 12px;
+      border-radius: 6px;
+      display: inline-block;
+      margin: 5px 5px 5px 0;
+      font-size: 0.85rem;
+      color: #10B981;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Web3 Generative Art Demos</h1>
+      <p class="subtitle">Created for Katashe Solutions Application by Harsh</p>
+      <div>
+        <span class="badge">Canvas API</span>
+        <span class="badge">60fps Performance</span>
+        <span class="badge">Responsive Design</span>
+        <span class="badge">Web3 Themed</span>
+      </div>
+    </header>
+
+    <div class="intro">
+      <p>These interactive demos showcase advanced Canvas API expertise and deep understanding of Web3 visual language. All animations are optimized for 60fps performance and are fully responsive across devices. Created specifically to demonstrate the technical capabilities required for the Katashe Solutions website development project.</p>
+    </div>
+
+    <div class="demo-grid">
+      <!-- Demo 1: Blockchain Network -->
+      <div class="demo-card">
+        <div class="demo-preview">
+          <div class="demo-icon">⬡</div>
+        </div>
+        <div class="demo-content">
+          <div class="demo-number">1</div>
+          <h3>Blockchain Network Visualization</h3>
+          <p>An organic, animated network of interconnected nodes representing a decentralized blockchain network. Features real-time connection rendering based on proximity, smooth particle movement, and dynamic alpha-blended connections.</p>
+
+          <div class="tech-stack">
+            <span class="tech-tag">Canvas API</span>
+            <span class="tech-tag">Particle Systems</span>
+            <span class="tech-tag">Dynamic Connections</span>
+            <span class="tech-tag">HiDPI Support</span>
+          </div>
+
+          <p><strong>Interactive Features:</strong></p>
+          <div>
+            <span class="feature-highlight">Mouse Repel</span>
+            <span class="feature-highlight">Click to Add Nodes</span>
+            <span class="feature-highlight">Real-time FPS</span>
+            <span class="feature-highlight">Mobile Optimized</span>
+          </div>
+
+          <a href="blockchain-network.html" class="btn">View Live Demo →</a>
+          <a href="https://github.com/Harsh-x01/web3-generative-demos" class="btn btn-secondary">View Code</a>
+        </div>
+      </div>
+
+      <!-- Demo 2: Morphing Logo -->
+      <div class="demo-card">
+        <div class="demo-preview">
+          <div class="demo-icon">◬</div>
+        </div>
+        <div class="demo-content">
+          <div class="demo-number">2</div>
+          <h3>Morphing Logo Animation</h3>
+          <p>Smooth morphing between geometric patterns representing the Web2 to Web3 transition. Particles smoothly interpolate between different formations using easing functions, creating mesmerizing transitions that symbolize ecosystem evolution.</p>
+
+          <div class="tech-stack">
+            <span class="tech-tag">Canvas API</span>
+            <span class="tech-tag">Easing Functions</span>
+            <span class="tech-tag">Shape Interpolation</span>
+            <span class="tech-tag">Particle Physics</span>
+          </div>
+
+          <p><strong>Interactive Features:</strong></p>
+          <div>
+            <span class="feature-highlight">4 Shape States</span>
+            <span class="feature-highlight">Click to Morph</span>
+            <span class="feature-highlight">Auto-Morph Mode</span>
+            <span class="feature-highlight">Smooth Transitions</span>
+          </div>
+
+          <a href="morphing-logo.html" class="btn">View Live Demo →</a>
+          <a href="https://github.com/Harsh-x01/web3-generative-demos" class="btn btn-secondary">View Code</a>
+        </div>
+      </div>
+
+      <!-- Demo 3: Data Flow -->
+      <div class="demo-card">
+        <div class="demo-preview">
+          <div class="demo-icon">≋</div>
+        </div>
+        <div class="demo-content">
+          <div class="demo-number">3</div>
+          <h3>Data Flow Visualization</h3>
+          <p>Flowing particles representing data transactions in a decentralized network. Features trail effects, color-coded data types (DeFi, Smart Contracts, Token Transfers), and smooth particle lifecycle management with alpha compositing.</p>
+
+          <div class="tech-stack">
+            <span class="tech-tag">Canvas API</span>
+            <span class="tech-tag">Particle Lifecycle</span>
+            <span class="tech-tag">Alpha Compositing</span>
+            <span class="tech-tag">Trail Effects</span>
+          </div>
+
+          <p><strong>Interactive Features:</strong></p>
+          <div>
+            <span class="feature-highlight">3 Data Types</span>
+            <span class="feature-highlight">Adjustable Flow Rate</span>
+            <span class="feature-highlight">Burst Mode</span>
+            <span class="feature-highlight">Ethereal Trails</span>
+          </div>
+
+          <a href="data-flow.html" class="btn">View Live Demo →</a>
+          <a href="https://github.com/Harsh-x01/web3-generative-demos" class="btn btn-secondary">View Code</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-section">
+      <h2>About These Demos</h2>
+      <p>Created specifically for the Katashe Solutions website development project, these demos illustrate my capabilities in:</p>
+
+      <ul>
+        <li>Performance-optimized Canvas API implementations maintaining 60fps across devices</li>
+        <li>Web3-themed visual aesthetics and blockchain-inspired animations</li>
+        <li>Responsive design principles across mobile, tablet, and desktop</li>
+        <li>Clean, maintainable code architecture with proper documentation</li>
+        <li>Advanced particle systems and physics simulations</li>
+        <li>HiDPI/Retina display support for crisp rendering</li>
+        <li>Browser compatibility and graceful degradation</li>
+      </ul>
+
+      <p style="margin-top: 30px;"><strong>Technical Highlights:</strong></p>
+      <ul>
+        <li>All animations use requestAnimationFrame for smooth, frame-rate independent rendering</li>
+        <li>Implemented object pooling and efficient algorithms to minimize garbage collection</li>
+        <li>Responsive canvas sizing with proper HiDPI scaling for crisp visuals</li>
+        <li>Optimized for performance on mobile devices (reduced particle counts, simplified calculations)</li>
+        <li>Real-time FPS monitoring and performance statistics</li>
+        <li>Clean, commented code following JavaScript best practices</li>
+      </ul>
+
+      <div class="contact-info">
+        <p><strong>About Me:</strong></p>
+        <p>I'm <strong>Harsh</strong>, a passionate web developer specializing in interactive Canvas animations and Web3-themed visual experiences. I'm excited about the opportunity to bring Katashe Solutions' vision to life with elegant, performant design.</p>
+
+        <p style="margin-top: 20px;">
+          <strong>Portfolio:</strong> <a href="https://github.com/Harsh-x01" target="_blank">github.com/Harsh-x01</a><br>
+          <strong>Email:</strong> <a href="mailto:sukhii.designs@gmail.com">sukhii.designs@gmail.com</a><br>
+          <strong>GitHub:</strong> <a href="https://github.com/Harsh-x01" target="_blank">@Harsh-x01</a><br>
+          <strong>Telegram:</strong> <a href="https://t.me/Insanecoder07" target="_blank">@Insanecoder07</a>
+        </p>
+      </div>
+    </div>
+
+    <footer>
+      <p>&copy; 2024 Harsh. Created for Katashe Solutions Application.</p>
+      <p style="margin-top: 10px; font-size: 0.9rem;">All demos are open source and available on <a href="https://github.com/Harsh-x01/web3-generative-demos" style="color: #635BFF;">GitHub</a></p>
+    </footer>
+  </div>
+</body>
+</html>
